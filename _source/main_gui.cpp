@@ -119,12 +119,20 @@ int main(int argc, char** argv)
     //io.Fonts->AddFontFromFileTTF("../../misc/fonts/Cousine-Regular.ttf");
     //ImFont* font = io.Fonts->AddFontFromFileTTF("c:\\Windows\\Fonts\\ArialUni.ttf");
     //IM_ASSERT(font != nullptr);
-    style.FontSizeBase = 24.0f;
-    io.Fonts->AddFontFromFileTTF("res/NotoSans-Regular.ttf");
+
+	style.FontSizeBase = 24.0f;
+	{
+		ImFontConfig config; config.Flags |= ImFontFlags_NoLoadError;
+		ImFont* newFont = io.Fonts->AddFontFromFileTTF("res/NotoSans-Regular.ttf", 0.0f, &config);
+		if (newFont == nullptr) {
+			std::cerr << "ERROR: Could not load font\n";
+			io.Fonts->AddFontDefaultVector();
+		}
+	}
 
 	GuiData gdata;
 	ImVec4 clear_color = ImVec4(0.45f, 0.55f, 0.60f, 1.00f);
-	bool show_demo_window = true;
+	bool show_demo_window = false;
 	// bool set_startup_tab = false;
 	bool rootDirIsLocked = true;
 	bool ret;
@@ -179,7 +187,7 @@ int main(int argc, char** argv)
         while (SDL_PollEvent(&event))
         {
             ImGui_ImplSDL3_ProcessEvent(&event);
-			switch(event.type) {
+			switch (event.type) {
 				case SDL_EVENT_QUIT:
 					done = true;
 					break;
@@ -214,12 +222,17 @@ int main(int argc, char** argv)
         if (show_demo_window)
             ImGui::ShowDemoWindow(&show_demo_window);
 
-		ImGui::Begin("Main Window", nullptr, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoTitleBar);
+		int window_width, window_height;
+		SDL_GetWindowSize(window, &window_width, &window_height);
+		ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+		ImGui::SetNextWindowPos(ImVec2(0, 0));
+		ImGui::SetNextWindowSize(ImVec2(window_width, window_height));
+		ImGui::Begin("Main Window", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBringToFrontOnFocus);
+
 		if (ImGui::BeginTable("MainTable", 2, ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_BordersInnerV)) {
 			ImGui::TableNextRow();
 			ImGui::TableSetColumnIndex(0);
 
-			constexpr ImGuiTableFlags table_flags = ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_PadOuterX | ImGuiTableFlags_ScrollX | ImGuiTableFlags_ScrollY;
 			static ImGui_ExampleSelectionWithDeletion archive_selection;
 			archive_selection.UserData = (void*)&FILE_LIST;
 			archive_selection.AdapterIndexToStorageId = [](ImGuiSelectionBasicStorage* self, int idx) { return (ImGuiID)idx; };
@@ -230,6 +243,7 @@ int main(int argc, char** argv)
 			unpack_selection.AdapterIndexToStorageId = [](ImGuiSelectionBasicStorage* self, int idx) { return (ImGuiID)idx; };
 			const int UNPACK_ITEMS_COUNT = gdata.viewingArchiveFileList.size();
 
+			constexpr ImGuiTableFlags table_flags = ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_PadOuterX | ImGuiTableFlags_ScrollX | ImGuiTableFlags_ScrollY;
 			constexpr ImGuiMultiSelectFlags selection_flags = ImGuiMultiSelectFlags_BoxSelect1d | ImGuiMultiSelectFlags_ClearOnEscape | ImGuiMultiSelectFlags_ClearOnClickVoid;
 
 			if (!table_is_unpack) {
@@ -716,6 +730,7 @@ int main(int argc, char** argv)
 			ImGui::EndTable();
 		}
 		ImGui::End();
+		ImGui::PopStyleVar(); // ImGuiStyleVar_WindowBorderSize
 
         // Rendering
         ImGui::Render();
