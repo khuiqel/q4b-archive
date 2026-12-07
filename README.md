@@ -99,11 +99,11 @@ Windows:
 
 ## Benchmarking Utility
 
-The benchmark utility is a Python script, so just run it. It requires the CLI program to have been built. Parameter order: `<path to q4b.exe> [-o decompression_dir] input_file run_count [-warm] [formats ...]`
+The benchmark utility is a Python script, so just run it. It requires the CLI program to have been built. Parameter order: `<path to q4b.exe> [-o decompression_dir] input_file run_count [-cold] [formats ...]`
 
 * Add `-o dir` to also test decompression speed
-* Add `-warm` to do one extra run and throw out the first result, because it was probably a cold run
-* `formats` is pairs of schemes and levels. Examples: `lz4 9 zstd 3-19 brotli 0,11 snappy 1 stb 0`
+* Add `-cold` to skip the one extra run that's thrown out; the first run is probably a cold run which impacts performance
+* `formats` is pairs of schemes and levels. Examples: `lz4 9 zstd 3-19 brotli 0,11 snappy 1 zlib 3,5,7 stb 0`
 * Specify `-p` as one of `print csv plot` for how to output the data, and `-pout` for the output filename. Plots require matplotlib (TODO).
 
 ## Currently working features
@@ -131,10 +131,10 @@ CLI:
 
 ## Other TODO list
 
+* logger
 * CMake: always Release on the submodules
 * SDL: drop files only in the box (instead of the entire window)
 * *robustness*
-* force Endianness when creating/decoding archives
 * much other stuff
 * streaming files when compressing/decompressing
 * P3A compatibility mode?

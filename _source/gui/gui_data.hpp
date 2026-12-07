@@ -23,10 +23,10 @@ struct GuiData {
 		compressionLevel_idx = q4b::SCHEME_INFO[compressionScheme_idx]->clevel_default_idx;
 	}
 
-	q4b::CompressionScheme get_compression_type() const {
+	q4b::CompressionScheme get_compressionScheme() const {
 		return q4b::SCHEME_INFO[compressionScheme_idx]->scheme;
 	}
-	int get_compression_level() const {
+	int get_compressionLevel() const {
 		return q4b::SCHEME_INFO[compressionScheme_idx]->clevel_val[compressionLevel_idx];
 	}
 

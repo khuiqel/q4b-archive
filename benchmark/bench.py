@@ -10,7 +10,7 @@ parser.add_argument("-o", metavar="dir", help="Output folder for the compressed 
 
 parser.add_argument("input_file", help="The file to test")
 parser.add_argument("run_count", type=int, help="Number of times to run the benchmark")
-parser.add_argument("-warm", help="Specify this to run one extra run, throwing out the first result, as it's probably a cold run which can impact performance.", action="store_true", required=False)
+parser.add_argument("-cold", help="Specify this to run exactly the number of runs provided, if not specified then one extra run will be run and thrown out, as it's probably a cold run which can impact performance.", action="store_false", required=False)
 parser.add_argument("formats", nargs="*", help="List of formats to run when compressing. Needs the scheme and compression level. (examples: lz4 9 zstd 3-19 brotli 0,11)")
 
 parser.add_argument("-p", metavar="type", help="How to output the data. Options are \"print\" (default), \"csv\", and \"plot\" (requires matplotlib).", required=False)
@@ -21,11 +21,17 @@ args = parser.parse_args()
 # C:  ["Scheme and Level", "Compression Ratio", "Compression Time (s)"]
 # CD: ["Scheme and Level", "Compression Ratio", "Compression Time (s), "Decompression Time (s)"]
 
+if args.p == "plot":
+	try:
+		import matplotlib.pyplot as plt
+	except ImportError:
+		sys.exit("Could not import matplotlib")
+
 DO_DECOMPRESSION = args.o is not None
 EXECUTABLE = args.exe
 FILE = args.input_file
 RUN_COUNT = args.run_count
-SKIP_FIRST_RUN = args.warm
+SKIP_FIRST_RUN = not args.cold
 
 SCHEMES = []
 for i in range(int(len(args.formats)/2)):
@@ -198,11 +204,6 @@ if args.p == "csv":
 			writer.writerow(run)
 
 elif args.p == "plot":
-	try:
-		import matplotlib.pyplot as plt
-	except ImportError:
-		sys.exit("Could not import matplotlib")
-
 	#TODO
 	pass
 

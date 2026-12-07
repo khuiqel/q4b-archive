@@ -154,7 +154,6 @@ if(Q4B_ENABLE_BROTLI)
 	set(BROTLI_DISABLE_TESTS ON CACHE BOOL "" FORCE)
 
 	add_subdirectory(Externals/brotli EXCLUDE_FROM_ALL)
-	target_include_directories(${PROJECT_LIB_NAME} PRIVATE ${BROTLI_INCLUDE_DIRS}) # Brotli doesn't add its includes automatically
 	list(APPEND Q4B_SCHEME_LIBS ${BROTLI_LIBRARIES})
 	target_compile_definitions(${PROJECT_LIB_NAME} PUBLIC Q4B_ENABLE_BROTLI)
 endif()

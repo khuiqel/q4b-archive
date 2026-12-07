@@ -200,7 +200,7 @@ int main(int argc, char** argv)
 				case SDL_EVENT_DROP_FILE:
 					if (rootDirIsLocked && !THREAD_IS_WORKING) {
 						std::filesystem::path path(event.drop.data);
-						FILE_LIST.push_back({ path.lexically_relative(root_file_path).generic_string(), gdata.get_compression_type(), gdata.get_compression_level() });
+						FILE_LIST.push_back({ path.lexically_relative(root_file_path).generic_string(), gdata.get_compressionScheme(), gdata.get_compressionLevel() });
 						FILE_LIST[FILE_LIST.size()-1].data.uncompressed_size = std::filesystem::file_size(path);
 					}
 					break;
@@ -401,8 +401,8 @@ int main(int argc, char** argv)
 				if (ImGui::Button("Change Files")) {
 					for (int i = 0; i < ARCHIVE_ITEMS_COUNT; i++) {
 						if (archive_selection.Contains((ImGuiID)i)) {
-							FILE_LIST[i].data.compression_type = gdata.get_compression_type();
-							FILE_LIST[i].compression_level = gdata.get_compression_level();
+							FILE_LIST[i].data.compression_type = gdata.get_compressionScheme();
+							FILE_LIST[i].compression_level = gdata.get_compressionLevel();
 							if (metadata_for_files) {
 								FILE_LIST[i].setFlag(q4b::Q4B_CompressionFileFlags::DoWriteMetadata);
 							} else {

@@ -187,13 +187,13 @@ struct CompressionSchemeInfo_Stb final : public CompressionSchemeInfo {
 	CompressionSchemeInfo_Stb() {
 		scheme = q4b::CompressionScheme::stb;
 		isDictionaryScheme = false;
-		usableForGenericExport = false;
+		usableForGenericExport = false; // Technically yes! After the 4-byte magic identifier, there's 8 bytes for decompressed size. However this is still a very unused library.
 
 		recommendation = CompressionSchemeRecommendedLevel::Awful;
 		displayName = "stb";
 		informationText = "A basic LZ77 compression scheme. Unmaintained by STB.\n"
 		                  "Only notably used by Dear Imgui for its embedded fonts, because the compressor/decompressor is small.";
-		// As stb.h is poorly documented, the information was gathered from: https://github.com/jrk/stb/blob/master/stb_compress.txt
+		// As stb.h is poorly documented, the information was gathered from: https://nothings.org/stb/stb_compress.txt
 
 		helpText = "clevels: none";
 		searchNames = { "stb", "STB", "stb_compress" };
