@@ -11,9 +11,12 @@
 #include "lib/compression_data.hpp"
 #include "q4b_helpers.hpp"
 
-static void WriteFile(const std::filesystem::path& output, const char* data, size_t size) {
+static bool WriteFile(const std::filesystem::path& output, const char* data, size_t size) {
 	std::ofstream o(output, std::ios::binary);
+	if (!o) [[unlikely]] { return false; }
 	o.write(data, size);
+	if (!o) [[unlikely]] { return false; }
+	return true;
 }
 
 int main(int argc, char** argv) {
@@ -224,15 +227,19 @@ int main(int argc, char** argv) {
 			if (!subcom_compress->get_option_no_throw("-o")->empty()) {
 				// If -o was specified, it's to decompress in a later benchmark run
 				std::string output = (OUTPUT_DIR / std::filesystem::path(INPUT).filename()).string() + SchemeToFileExt(scheme);
-				WriteFile(output, (char*)compressed_file_data, compressedSize);
+				WriteFile(output, (const char*)compressed_file_data, compressedSize);
 				std::cout << output;
 			}
 			// Don't bother cleaning up
 		} else {
 			delete functions;
-			WriteFile((OUTPUT_DIR / std::filesystem::path(INPUT).filename()).string() + SchemeToFileExt(scheme), (char*)compressed_file_data, compressedSize);
+			bool success = WriteFile((OUTPUT_DIR / std::filesystem::path(INPUT).filename()).string() + SchemeToFileExt(scheme), (const char*)compressed_file_data, compressedSize);
+			if (success) {
+				std::cout << "Compressed in " << timeDiff << std::endl;
+			} else {
+				std::cerr << "ERROR: Couldn't write file\n";
+			}
 			delete[] file_data;
-			std::cout << "Compressed in " << timeDiff << std::endl;
 		}
 
 	} else if (subcom == subcom_decompress) {
@@ -301,9 +308,13 @@ int main(int argc, char** argv) {
 			// Don't bother cleaning up
 		} else {
 			delete functions;
-			WriteFile(OUTPUT_DIR / std::filesystem::path(INPUT).stem(), (char*)decompressed_file, decompressedSize);
+			bool success = WriteFile(OUTPUT_DIR / std::filesystem::path(INPUT).stem(), (const char*)decompressed_file, decompressedSize);
+			if (success) {
+				std::cout << "Decompressed in " << timeDiff << std::endl;
+			} else {
+				std::cerr << "ERROR: Couldn't write file\n";
+			}
 			delete[] file_data;
-			std::cout << "Decompressed in " << timeDiff << std::endl;
 		}
 
 	} else {
