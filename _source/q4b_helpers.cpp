@@ -26,6 +26,9 @@ CompressionSchemeInfo* SCHEME_INFO[] = {
 	#ifdef Q4B_ENABLE_ZLIB
 	new CompressionSchemeInfo_Zlib(),
 	#endif
+	#ifdef Q4B_ENABLE_LZMA
+	new CompressionSchemeInfo_Lzma(),
+	#endif
 	#ifdef Q4B_ENABLE_STB
 	new CompressionSchemeInfo_Stb(),
 	#endif
@@ -61,6 +64,11 @@ CompressionSchemeFunctions* SchemeToFunctions(CompressionScheme scheme) {
 		#ifdef Q4B_ENABLE_ZLIB
 		case q4b::CompressionScheme::zlib:
 			return new CompressionSchemeFunctions_Zlib();
+		#endif
+
+		#ifdef Q4B_ENABLE_LZMA
+		case q4b::CompressionScheme::lzma:
+			return new CompressionSchemeFunctions_Lzma();
 		#endif
 
 		#ifdef Q4B_ENABLE_STB

@@ -21,6 +21,7 @@ Q4B is under active development. Do not use it for anything serious. Who knows w
 * [Brotli](https://github.com/google/brotli)
 * [Snappy](https://github.com/google/snappy)
 * [zlib](https://github.com/madler/zlib)
+* [LZMA](https://github.com/tukaani-project/xz)
 * [stb_compress](https://github.com/nothings/stb/blob/master/deprecated/stb.h)
 
 ## Building
@@ -42,7 +43,7 @@ Q4B is under active development. Do not use it for anything serious. Who knows w
 | `Q4B_ADVANCED_TESTS` | OFF | Enable advanced tests | Currently only adds testing `zstd --max` |
 | `Q4B_ENABLE_GUI`     | ON  | Build the GUI | |
 
-Scheme options (all default ON): `Q4B_ENABLE_LZ4`, `Q4B_ENABLE_ZSTD`, `Q4B_ENABLE_BROTLI`, `Q4B_ENABLE_SNAPPY`, `Q4B_ENABLE_ZLIB`, `Q4B_ENABLE_STB`
+Scheme options (all default ON): `Q4B_ENABLE_LZ4`, `Q4B_ENABLE_ZSTD`, `Q4B_ENABLE_BROTLI`, `Q4B_ENABLE_SNAPPY`, `Q4B_ENABLE_ZLIB`, `Q4B_ENABLE_LZMA`, `Q4B_ENABLE_STB`
 
 ### Linux
 
@@ -157,11 +158,12 @@ GNU General Public License v3.0
 * [CLI11](https://github.com/CLIUtils/CLI11): BSD-3-Clause
 * [GoogleTest](https://github.com/google/googletest): BSD-3-Clause
 * [xxHash](https://github.com/Cyan4973/xxHash): BSD-2-Clause
-* [LZ4](https://github.com/lz4/lz4): BSD-2-Clause and GPLv2+
+* [LZ4](https://github.com/lz4/lz4): BSD-2-Clause (for `liblz4`)
 * [Zstandard](https://github.com/meta/zstd): BSD-3-Clause or GPLv2
 * [Brotli](https://github.com/google/brotli): MIT
 * [Snappy](https://github.com/google/snappy): BSD-3-Clause
 * [zlib-ng](https://github.com/zlib-ng/zlib-ng): zlib
+* [XZ Utils](https://github.com/tukaani-project/xz): 0BSD (for `liblzma`)
 * [stb_compress](https://github.com/khuiqel/stb/blob/master/deprecated/stb.h): MIT or The Unlicense
 * [Noto Sans](https://notofonts.github.io/): [SIL OFL 1.1](https://openfontlicense.org/open-font-license-official-text/)
 

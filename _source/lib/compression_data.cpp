@@ -347,6 +347,98 @@ CompressionSchemeFunctions_Zlib::~CompressionSchemeFunctions_Zlib() {
 } // namespace q4b
 #endif
 
+#ifdef Q4B_ENABLE_LZMA
+#include <lzma.h>
+
+namespace q4b {
+
+uint64_t CompressionSchemeFunctions_Lzma::GetMaxSize() const {
+	return INT64_MAX;
+}
+
+template <bool GenericExport>
+static uint64_t CompressionFunction_Lzma(int clevel, q4b::Q4B_CompressionFileFlags flags, const char* inputData, uint64_t uncompressedSize, char** outputData) noexcept {
+	size_t compressedBufSize = lzma_stream_buffer_bound(uncompressedSize);
+	*outputData = new char[compressedBufSize];
+	size_t out_pos = 0;
+	lzma_ret ret = lzma_easy_buffer_encode(
+		clevel, GenericExport ? LZMA_CHECK_CRC32 : LZMA_CHECK_NONE, NULL,
+		(const uint8_t*)inputData, uncompressedSize,
+		(uint8_t*)*outputData, &out_pos, compressedBufSize
+	);
+	if (ret != LZMA_OK) {
+		//TODO
+		delete[] *outputData;
+		return 0;
+	}
+	return out_pos;
+}
+
+uint64_t CompressionSchemeFunctions_Lzma::Compress(int clevel, q4b::Q4B_CompressionFileFlags flags, const char* inputData, uint64_t uncompressedSize, char** outputData) const noexcept {
+	return CompressionFunction_Lzma<false>(clevel, flags, inputData, uncompressedSize, outputData);
+}
+
+uint64_t CompressionSchemeFunctions_Lzma::Compress_GenericExport(int clevel, q4b::Q4B_CompressionFileFlags flags, const char* inputData, uint64_t uncompressedSize, char** outputData) const noexcept {
+	return CompressionFunction_Lzma<true>(clevel, flags, inputData, uncompressedSize, outputData);
+}
+
+uint64_t CompressionSchemeFunctions_Lzma::Decompress(const char* inputData, uint64_t compressedSize, char** outputData, uint64_t originalSize) const noexcept {
+	*outputData = new char[originalSize];
+	uint64_t memlimit = INT64_MAX;
+	size_t in_pos = 0, out_pos = 0;
+	lzma_ret ret = lzma_stream_buffer_decode(&memlimit, LZMA_IGNORE_CHECK, NULL, (const uint8_t*)inputData, &in_pos, compressedSize, (uint8_t*)*outputData, &out_pos, originalSize);
+	if (ret != LZMA_OK || out_pos != originalSize) {
+		//TODO
+		delete[] *outputData;
+		return 0;
+	}
+	return out_pos;
+}
+
+uint64_t CompressionSchemeFunctions_Lzma::Decompress_UnknownSize(const char* inputData, uint64_t compressedSize, char** outputData) const noexcept {
+	// This could be called on .xz, .lzma, or .lz files, so lzma_auto_decoder() must be used
+	*outputData = new char[compressedSize * 10]; // TODO
+	lzma_stream strm = LZMA_STREAM_INIT;
+	lzma_ret ret = lzma_auto_decoder(&strm, UINT64_MAX, LZMA_CONCATENATED);
+	if (ret != LZMA_OK) {
+		// TODO
+		return 0;
+	}
+	strm.next_in = (const uint8_t*)inputData;
+	strm.avail_in = compressedSize;
+	strm.next_out = (uint8_t*)*outputData;
+	strm.avail_out = compressedSize * 10; //TODO
+
+	uint64_t decompressedSize;
+	while (true) {
+		ret = lzma_code(&strm, LZMA_FINISH);
+
+		if (ret == LZMA_STREAM_END) {
+			decompressedSize = compressedSize * 10 - strm.avail_out; // TODO
+			break;
+		} else if (ret == LZMA_OK) {
+			if (strm.avail_out == 0) {
+				delete[] *outputData;
+				return 0;
+			}
+			continue;
+		}
+
+		delete[] *outputData;
+		return 0;
+	}
+
+	lzma_end(&strm);
+	return decompressedSize;
+}
+
+CompressionSchemeFunctions_Lzma::~CompressionSchemeFunctions_Lzma() {
+	//TODO?
+}
+
+} // namespace q4b
+#endif
+
 #ifdef Q4B_ENABLE_STB
 #define STB_DEFINE
 #include <deprecated/stb_compress.h>

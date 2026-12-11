@@ -28,6 +28,9 @@
 [submodule "Externals/zlib-ng"]
 	path = Externals/zlib-ng
 	url = https://github.com/zlib-ng/zlib-ng.git
+[submodule "Externals/xz"]
+	path = Externals/xz
+	url = https://github.com/tukaani-project/xz.git
 [submodule "Externals/stb_compress"]
 	path = Externals/stb_compress
 	url = https://github.com/khuiqel/stb.git

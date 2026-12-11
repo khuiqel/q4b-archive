@@ -10,6 +10,7 @@ option(Q4B_ENABLE_ZSTD   "Enable Zstandard compression and decompression" ON)
 option(Q4B_ENABLE_BROTLI "Enable Brotli compression and decompression" ON)
 option(Q4B_ENABLE_SNAPPY "Enable Snappy compression and decompression" ON)
 option(Q4B_ENABLE_ZLIB   "Enable zlib compression and decompression" ON)
+option(Q4B_ENABLE_LZMA   "Enable LZMA compression and decompression" ON)
 option(Q4B_ENABLE_STB    "Enable stb_compress compression and decompression" ON)
 set(Q4B_SCHEME_LIBS)
 
@@ -184,6 +185,39 @@ if(Q4B_ENABLE_ZLIB)
 	target_compile_definitions(${PROJECT_LIB_NAME} PUBLIC Q4B_ENABLE_ZLIB)
 endif()
 
+if(Q4B_ENABLE_LZMA)
+	# MicroLZMA is a different compression algorithm
+	set(XZ_MICROLZMA_ENCODER OFF CACHE BOOL "" FORCE)
+	set(XZ_MICROLZMA_DECODER OFF CACHE BOOL "" FORCE)
+	# LZMA1 is required by LZMA2
+	set(XZ_LZIP_DECODER ON CACHE BOOL "" FORCE) # Default
+	# Tools
+	set(XZ_TOOL_XZDEC OFF CACHE BOOL "" FORCE)
+	set(XZ_TOOL_LZMADEC OFF CACHE BOOL "" FORCE)
+	set(XZ_TOOL_LZMAINFO OFF CACHE BOOL "" FORCE)
+	set(XZ_TOOL_XZ OFF CACHE BOOL "" FORCE)
+	set(XZ_TOOL_SYMLINKS OFF CACHE BOOL "" FORCE)
+	set(XZ_TOOL_SYMLINKS_LZMA OFF CACHE BOOL "" FORCE)
+	set(XZ_TOOL_SCRIPTS OFF CACHE BOOL "" FORCE)
+	set(XZ_DOXYGEN OFF CACHE BOOL "" FORCE) # Default
+
+	add_subdirectory(Externals/xz EXCLUDE_FROM_ALL)
+	list(APPEND Q4B_SCHEME_LIBS liblzma)
+	target_compile_definitions(${PROJECT_LIB_NAME} PUBLIC Q4B_ENABLE_LZMA)
+	target_include_directories(${PROJECT_LIB_NAME} PRIVATE Externals/xz/src/liblzma/api) # LZMA doesn't add its includes
+
+	if(MSVC)
+		# TODO: Not sure this can work
+		# target_compile_definitions(liblzma PRIVATE $<$<CONFIG:MinSizeRel>:HAVE_SMALL>)
+	else()
+		if(CMAKE_BUILD_TYPE STREQUAL "MinSizeRel")
+			set(XZ_SMALL ON CACHE BOOL "" FORCE)
+		else()
+			set(XZ_SMALL OFF CACHE BOOL "" FORCE)
+		endif()
+	endif()
+endif()
+
 if(Q4B_ENABLE_STB)
 	target_include_directories(${PROJECT_LIB_NAME} PRIVATE Externals/stb_compress)
 	target_compile_definitions(${PROJECT_LIB_NAME} PUBLIC Q4B_ENABLE_STB)
@@ -197,6 +231,7 @@ find_package(zstd 1.5.0 REQUIRED)
 find_package(brotli 1.1.1 REQUIRED)
 find_package(snappy 1.2.1 REQUIRED)
 find_package(zlib-ng 2.3.2 REQUIRED)
+find_package(xz 5.6.2 REQUIRED)
 #]]
 
 ### Projects ###

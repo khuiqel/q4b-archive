@@ -157,6 +157,43 @@ void CompressionSchemeInfo_Zlib::Initialize_Gui() {
 } // namespace q4b
 #endif
 
+#ifdef Q4B_ENABLE_LZMA
+#include <lzma.h>
+namespace q4b {
+void CompressionSchemeInfo_Lzma::Initialize_Gui() {
+	constexpr int LzmaMinLevel = 0;
+	constexpr int LzmaMaxLevel = 9;
+	constexpr int LzmaDefaultLevel = LZMA_PRESET_DEFAULT;
+
+	clevel_str.reserve((LzmaMaxLevel - LzmaMinLevel + 1) * 2);
+	clevel_val.reserve((LzmaMaxLevel - LzmaMinLevel + 1) * 2);
+
+	for (int i = LzmaMinLevel; i <= LzmaMaxLevel; i++) {
+		std::string level = std::to_string(i);
+		if (i == LzmaDefaultLevel) {
+			level += " (default)";
+			clevel_default_idx = clevel_val.size();
+		}
+		char* level_str = new char[level.size()+1];
+		std::copy(level.begin(), level.end(), level_str);
+		level_str[level.size()] = '\0';
+		clevel_str.push_back(level_str);
+		clevel_val.push_back(i);
+	}
+
+	for (int i = LzmaMinLevel; i <= LzmaMaxLevel; i++) {
+		std::string level = std::to_string(i);
+		level += "e";
+		char* level_str = new char[level.size()+1];
+		std::copy(level.begin(), level.end(), level_str);
+		level_str[level.size()] = '\0';
+		clevel_str.push_back(level_str);
+		clevel_val.push_back(i | LZMA_PRESET_EXTREME);
+	}
+}
+} // namespace q4b
+#endif
+
 #ifdef Q4B_ENABLE_STB
 namespace q4b {
 void CompressionSchemeInfo_Stb::Initialize_Gui() {

@@ -182,6 +182,26 @@ struct CompressionSchemeInfo_Zlib final : public CompressionSchemeInfo {
 };
 #endif
 
+#ifdef Q4B_ENABLE_LZMA
+struct CompressionSchemeInfo_Lzma final : public CompressionSchemeInfo {
+	CompressionSchemeInfo_Lzma() {
+		scheme = q4b::CompressionScheme::lzma;
+		isDictionaryScheme = false;
+		usableForGenericExport = true;
+
+		recommendation = CompressionSchemeRecommendedLevel::Good;
+		displayName = "LZMA";
+		informationText = "Achieves the highest compression ratio at the cost of being slow.\n\n"
+		                  "xz is the file format, LZMA is the compression algorithm.";
+
+		helpText = "clevels: 0-9 & 0e-9e";
+		searchNames = { "LZMA", "lzma", "LZMA2", "xz", "XZ", "XZ Utils" };
+		fileExtensions = { ".xz", ".lzma", ".lz" }; // .lz is LZMA1 which gets enabled when LZMA2 is
+	}
+	void Initialize_Gui() override;
+};
+#endif
+
 #ifdef Q4B_ENABLE_STB
 struct CompressionSchemeInfo_Stb final : public CompressionSchemeInfo {
 	CompressionSchemeInfo_Stb() {
