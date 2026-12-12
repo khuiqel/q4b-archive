@@ -1,6 +1,19 @@
 #include "compression_data.hpp"
+#include <charconv> // std::from_chars
 #include <climits> // INT_MAX
 #include <iostream>
+
+namespace q4b {
+int CompressionSchemeFunctions::ConvertStringToLevel(const std::string& LEVEL, int* clevel) const {
+	int val;
+	std::from_chars_result res = std::from_chars(LEVEL.data(), LEVEL.data() + LEVEL.size(), val);
+	if (res.ec != std::errc() || res.ptr != LEVEL.data() + LEVEL.size()) {
+		return -1;
+	}
+	*clevel = val;
+	return 0;
+}
+} // namespace q4b
 
 #ifdef Q4B_ENABLE_LZ4
 #include <lz4hc.h>
@@ -116,6 +129,15 @@ namespace q4b {
 
 uint64_t CompressionSchemeFunctions_Zstd::GetMaxSize() const {
 	return INT64_MAX;
+}
+
+int CompressionSchemeFunctions_Zstd::ConvertStringToLevel(const std::string& LEVEL, int* clevel) const {
+	if (LEVEL == "max" || LEVEL == "MAX") {
+		*clevel = INT_MAX;
+		return 0;
+	} else {
+		return CompressionSchemeFunctions::ConvertStringToLevel(LEVEL, clevel);
+	}
 }
 
 // Adapted from setMaxCompression(ZSTD_compressionParameters*) in programs/zstdcli.c
@@ -354,6 +376,25 @@ namespace q4b {
 
 uint64_t CompressionSchemeFunctions_Lzma::GetMaxSize() const {
 	return INT64_MAX;
+}
+
+int CompressionSchemeFunctions_Lzma::ConvertStringToLevel(const std::string& LEVEL, int* clevel) const {
+	int val;
+	std::from_chars_result res = std::from_chars(LEVEL.data(), LEVEL.data() + LEVEL.size(), val);
+	if (res.ec != std::errc()) {
+		return -1;
+	}
+	if (res.ptr == LEVEL.data() + LEVEL.size() - 1) {
+		if (*res.ptr == 'e') {
+			val |= LZMA_PRESET_EXTREME;
+		} else {
+			return -1;
+		}
+	} else if (res.ptr != LEVEL.data() + LEVEL.size()) {
+		return -1;
+	}
+	*clevel = val;
+	return 0;
 }
 
 template <bool GenericExport>

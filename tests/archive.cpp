@@ -579,17 +579,20 @@ TEST(Others, InvalidSchemeDoesNotExist) {
 	EXPECT_TRUE(q4b::SchemeToFunctions(q4b::CompressionScheme::Invalid) == nullptr);
 }
 
-#if defined(Q4B_ENABLE_LZ4) && defined(Q4B_ENABLE_ZSTD)
+#if defined(Q4B_ENABLE_LZ4) && defined(Q4B_ENABLE_ZSTD) && defined(Q4B_ENABLE_BROTLI) && \
+    defined(Q4B_ENABLE_SNAPPY) && defined(Q4B_ENABLE_ZLIB) && defined(Q4B_ENABLE_LZMA) && \
+    defined(Q4B_ENABLE_STB)
 TEST(Others, ConvertTextToFileList) {
 	std::vector<q4b::CompressionFile> files;
 	q4b::ReadArchiveInputFile(TEST_LIST_FILE, files);
-	ASSERT_TRUE(files.size() == 12);
+	constexpr int FILE_COUNT = 16;
+	ASSERT_TRUE(files.size() == FILE_COUNT);
 
 	for (int i = 0; i < 7; i++) {
 		const std::string path = files[i].data.path;
 		EXPECT_TRUE(path == TEST_FILE.generic_string());
 	}
-	for (int i = 3; i < 12; i++) {
+	for (int i = 3; i < FILE_COUNT; i++) {
 		EXPECT_TRUE(files[i].compression_flags == q4b::Q4B_CompressionFileFlags::None);
 	}
 
@@ -642,6 +645,24 @@ TEST(Others, ConvertTextToFileList) {
 	EXPECT_TRUE(files[11].data.path == std::string(";file   with   spaces")); // Comments only for the first character
 	EXPECT_TRUE(files[11].data.compression_type == q4b::CompressionScheme::stb); // Trailing space
 	EXPECT_TRUE(files[11].compression_level == -1);
+
+	// Empty line
+
+	for (int i = 12; i < FILE_COUNT; i++) {
+		EXPECT_TRUE(files[i].data.path == std::string("file"));
+	}
+
+	EXPECT_TRUE(files[12].data.compression_type == q4b::CompressionScheme::zstd);
+	EXPECT_TRUE(files[12].compression_level == INT_MAX); // Zstd supports "max"
+
+	EXPECT_TRUE(files[13].data.compression_type == q4b::CompressionScheme::zlib);
+	EXPECT_TRUE(files[13].compression_level == -1); // zlib doesn't support "max"
+
+	EXPECT_TRUE(files[14].data.compression_type == q4b::CompressionScheme::lzma);
+	EXPECT_TRUE(files[14].compression_level == 0); // LZMA supports normal numbers
+
+	EXPECT_TRUE(files[15].data.compression_type == q4b::CompressionScheme::lzma);
+	EXPECT_TRUE(files[15].compression_level != -1 && files[15].compression_level < 0); // LZMA supports "e" presets (don't bother using LZMA_PRESET_EXTREME)
 }
 #endif
 

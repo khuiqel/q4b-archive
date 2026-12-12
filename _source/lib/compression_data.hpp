@@ -19,6 +19,7 @@ struct CompressionSchemeFunctions {
 	 */
 
 	virtual uint64_t GetMaxSize() const = 0;
+	virtual int ConvertStringToLevel(const std::string& LEVEL, int* clevel) const; // For most this is merely a string to int conversion, returns 0 on success
 	[[nodiscard]] virtual uint64_t Compress(int clevel, q4b::Q4B_CompressionFileFlags flags, const char* inputData, uint64_t uncompressedSize, char** outputData) const noexcept = 0;
 	[[nodiscard]] virtual uint64_t Compress_GenericExport(int clevel, q4b::Q4B_CompressionFileFlags flags, const char* inputData, uint64_t uncompressedSize, char** outputData) const noexcept = 0;
 	[[nodiscard]] virtual uint64_t Decompress(const char* inputData, uint64_t compressedSize, char** outputData, uint64_t originalSize) const noexcept = 0;
@@ -41,6 +42,7 @@ struct CompressionSchemeFunctions_Lz4 final : public CompressionSchemeFunctions 
 struct CompressionSchemeFunctions_Zstd final : public CompressionSchemeFunctions {
 	//TODO: store cctx
 	uint64_t GetMaxSize() const override;
+	int ConvertStringToLevel(const std::string& LEVEL, int* clevel) const override;
 	uint64_t Compress(int clevel, q4b::Q4B_CompressionFileFlags flags, const char* inputData, uint64_t uncompressedSize, char** outputData) const noexcept override;
 	uint64_t Compress_GenericExport(int clevel, q4b::Q4B_CompressionFileFlags flags, const char* inputData, uint64_t uncompressedSize, char** outputData) const noexcept override;
 	uint64_t Decompress(const char* inputData, uint64_t compressedSize, char** outputData, uint64_t originalSize) const noexcept override;
@@ -85,6 +87,7 @@ struct CompressionSchemeFunctions_Zlib final : public CompressionSchemeFunctions
 #ifdef Q4B_ENABLE_LZMA
 struct CompressionSchemeFunctions_Lzma final : public CompressionSchemeFunctions {
 	uint64_t GetMaxSize() const override;
+	int ConvertStringToLevel(const std::string& LEVEL, int* clevel) const override;
 	uint64_t Compress(int clevel, q4b::Q4B_CompressionFileFlags flags, const char* inputData, uint64_t uncompressedSize, char** outputData) const noexcept override;
 	uint64_t Compress_GenericExport(int clevel, q4b::Q4B_CompressionFileFlags flags, const char* inputData, uint64_t uncompressedSize, char** outputData) const noexcept override;
 	uint64_t Decompress(const char* inputData, uint64_t compressedSize, char** outputData, uint64_t originalSize) const noexcept override;

@@ -4,10 +4,10 @@ res/NotoSans-Regular.ttf brotli 5 more words
 res/NotoSans-Regular.ttf snappy -7
 res/NotoSans-Regular.ttf stb
 
-res/NotoSans-Regular.ttf invalid
+res/NotoSans-Regular.ttf invalid   
 res/NotoSans-Regular.ttf
 
-;comment lz4 1
+;comment lz4 9
 # comment2
 
 tests/list.txt   LZ4 1a1
@@ -16,3 +16,8 @@ tests/list.txt   LZ4 1a1
 "file\" Brotli 0
 "file with spaces"Snappy
 ";file   with   spaces"   STB   
+
+file Zstd max
+file zlib max
+file lzma 0
+file LZMA 9e

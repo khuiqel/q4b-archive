@@ -1003,13 +1003,12 @@ void ReadArchiveInputOneLine(const std::string& filename, const std::string& sch
 	}
 
 	int l;
-	if (level == "max" || level == "--max" || level == "MAX") {
-		l = INT_MAX;
+	CompressionSchemeFunctions* functions = SchemeToFunctions(s);
+	if (functions != nullptr) {
+		int ret = functions->ConvertStringToLevel(level, &l);
+		if (ret) l = -1;
 	} else {
-		std::from_chars_result res = std::from_chars(level.data(), level.data() + level.size(), l);
-		if (res.ec != std::errc() || res.ptr != level.data() + level.size()) {
-			l = -1;
-		}
+		l = -1;
 	}
 
 	file_list.push_back({ filename, s, l });

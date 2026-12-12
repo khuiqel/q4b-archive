@@ -1,4 +1,3 @@
-#include <charconv> // std::from_chars
 #include <chrono>
 #include <climits> // INT_MAX
 #include <filesystem>
@@ -202,21 +201,17 @@ int main(int argc, char** argv) {
 			return 1;
 		}
 
-		int level;
-		if (scheme == q4b::CompressionScheme::zstd && (LEVEL == "max" || LEVEL == "--max" || LEVEL == "MAX")) {
-			level = INT_MAX;
-		} else {
-			std::from_chars_result res = std::from_chars(LEVEL.data(), LEVEL.data() + LEVEL.size(), level);
-			if (res.ec != std::errc()) {
-				std::cerr << "ERROR: could not parse compression level\n";
-				level = -1;
-			}
+		int clevel;
+		ret = functions->ConvertStringToLevel(LEVEL, &clevel);
+		if (ret) {
+			std::cerr << "ERROR: could not parse compression level\n";
+			return 1;
 		}
 
 		char* compressed_file_data;
 		const q4b::Q4B_CompressionFileFlags flags = WRITE_METADATA ? q4b::Q4B_CompressionFileFlags::DoWriteMetadata : q4b::Q4B_CompressionFileFlags::None;
 		auto timeStart = std::chrono::steady_clock::now();
-		uint64_t compressedSize = functions->Compress_GenericExport(level, flags, file_data, file_size, &compressed_file_data);
+		uint64_t compressedSize = functions->Compress_GenericExport(clevel, flags, file_data, file_size, &compressed_file_data);
 		auto timeEnd = std::chrono::steady_clock::now();
 		auto timeDiff = std::chrono::duration_cast<std::chrono::milliseconds>(timeEnd - timeStart); //TODO: microseconds?
 

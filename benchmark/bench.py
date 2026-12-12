@@ -40,10 +40,28 @@ for i in range(int(len(args.formats)/2)):
 		if l.count('-') == 0:
 			SCHEMES.append((args.formats[i*2], l))
 		elif l.count('-') == 1:
-			begin = int(l.split('-')[0])
-			end   = int(l.split('-')[1])
-			for value in range(begin, end+1):
-				SCHEMES.append((args.formats[i*2], str(value)))
+			# In order to handle LZMA's 'e' preset, convert the numbers and append whatever is left
+			begin_str, end_str = l.split('-')
+			if len(begin_str) == 0 or len(end_str) == 0:
+				sys.exit("Incorrectly formatted compression level")
+
+			last = 0
+			while len(begin_str) > last and begin_str[last].isdigit():
+				last += 1
+			begin_num = int(begin_str[:last])
+			begin_ending_str = begin_str[last:]
+
+			last = 0
+			while len(end_str) > last and end_str[last].isdigit():
+				last += 1
+			end_num = int(end_str[:last])
+			end_ending_str = end_str[last:]
+
+			if begin_ending_str != end_ending_str:
+				sys.exit("Unsupported compression level range")
+
+			for value in range(begin_num, end_num+1):
+				SCHEMES.append((args.formats[i*2], str(value)+begin_ending_str))
 		else:
 			sys.exit("Incorrectly formatted compression level")
 
