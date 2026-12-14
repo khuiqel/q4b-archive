@@ -16,7 +16,7 @@ set(Q4B_SCHEME_LIBS)
 
 option(Q4B_BUILD_TESTS    "Build tests" ON)
 option(Q4B_ADVANCED_TESTS "Enable advanced tests" OFF) # Currently only adds testing zstd --max
-option(Q4B_ENABLE_GUI     "Build the GUI" ON)
+option(Q4B_BUILD_GUI      "Build the GUI" ON)
 
 set(CMAKE_CXX_STANDARD 23) # C++23 requires CMake 3.20
 set(CMAKE_CXX_STANDARD_REQUIRED False)
@@ -82,10 +82,11 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${COMPILER_MARCH_FLAGS}")
 
 # CMake cannot target something that hasn't been declared yet, so this has to happen now
 add_library(${PROJECT_LIB_NAME})
+set_target_properties(${PROJECT_LIB_NAME} PROPERTIES OUTPUT_NAME ${PROJECT_NAME} PREFIX lib)
 
 ### Add all the libraries ###
 
-if(Q4B_ENABLE_GUI)
+if(Q4B_BUILD_GUI)
 	set(SDL_AUDIO    OFF CACHE BOOL "" FORCE)
 	set(SDL_VIDEO    ON  CACHE BOOL "" FORCE)
 	set(SDL_GPU      OFF CACHE BOOL "" FORCE) # Needed by ImGui (for GPU-accelerated backends)
@@ -274,7 +275,7 @@ if(WIN32)
 	target_sources(${PROJECT_GUI_NAME} PRIVATE _source/gui/${PROJECT_NAME}.rc)
 endif()
 # Visual Studio startup project:
-if(Q4B_ENABLE_GUI)
+if(Q4B_BUILD_GUI)
 	set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT ${PROJECT_GUI_NAME})
 else()
 	set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT ${PROJECT_NAME})
@@ -299,7 +300,7 @@ enable_testing()
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 add_subdirectory(Externals/googletest EXCLUDE_FROM_ALL)
 
-add_executable(${PROJECT_TESTS_NAME} EXCLUDE_FROM_ALL
+add_executable(${PROJECT_TESTS_NAME}
 	tests/archive.cpp
 )
 

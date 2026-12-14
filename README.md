@@ -41,7 +41,7 @@ Q4B is under active development. Do not use it for anything serious. Who knows w
 | -------------------- | --- | --- | --- |
 | `Q4B_BUILD_TESTS`    | ON  | Build the tests | |
 | `Q4B_ADVANCED_TESTS` | OFF | Enable advanced tests | Currently only adds testing `zstd --max` |
-| `Q4B_ENABLE_GUI`     | ON  | Build the GUI | |
+| `Q4B_BUILD_GUI`      | ON  | Build the GUI | |
 
 Scheme options (all default ON): `Q4B_ENABLE_LZ4`, `Q4B_ENABLE_ZSTD`, `Q4B_ENABLE_BROTLI`, `Q4B_ENABLE_SNAPPY`, `Q4B_ENABLE_ZLIB`, `Q4B_ENABLE_LZMA`, `Q4B_ENABLE_STB`
 
