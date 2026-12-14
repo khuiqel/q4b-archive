@@ -110,7 +110,9 @@ if(Q4B_BUILD_GUI)
 	set(SDL_UNIX_CONSOLE_BUILD OFF CACHE BOOL "" FORCE)
 
 	add_subdirectory(Externals/SDL EXCLUDE_FROM_ALL)
-	set(IMGUI_FILES
+	set(SDL_LIB SDL3::SDL3)
+
+	add_library(imgui-lib OBJECT # Object library to avoid exposing it in the regular build dir
 		Externals/imgui/imgui.cpp
 		Externals/imgui/imgui_demo.cpp
 		Externals/imgui/imgui_draw.cpp
@@ -119,7 +121,9 @@ if(Q4B_BUILD_GUI)
 		Externals/imgui/backends/imgui_impl_sdl3.cpp
 		Externals/imgui/backends/imgui_impl_sdlrenderer3.cpp
 	)
-	set(SDL_LIB SDL3::SDL3)
+	set(IMGUI_LIB imgui-lib)
+	target_include_directories(${IMGUI_LIB} PRIVATE Externals/imgui Externals/imgui/backends)
+	target_link_libraries(${IMGUI_LIB} PRIVATE ${SDL_LIB})
 endif()
 
 if(Q4B_ENABLE_LZ4)
@@ -259,6 +263,14 @@ if(MSVC AND NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
 else()
 	target_compile_options(${PROJECT_LIB_NAME} PRIVATE -fno-exceptions)
 endif()
+# Optimize ImGui for size
+if(Q4B_BUILD_GUI)
+	if(MSVC AND NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+		target_compile_options(${IMGUI_LIB} PRIVATE /O2s /EHs-c-)
+	else()
+		target_compile_options(${IMGUI_LIB} PRIVATE -Os -fno-exceptions)
+	endif()
+endif()
 
 add_executable(${PROJECT_NAME}
 	_source/main_cli.cpp
@@ -267,7 +279,6 @@ add_executable(${PROJECT_NAME}
 add_executable(${PROJECT_GUI_NAME}
 	_source/gui/gui_data.cpp
 	_source/main_gui.cpp
-	${IMGUI_FILES}
 )
 
 # Executable icon:
@@ -290,7 +301,7 @@ target_include_directories(${PROJECT_NAME}     PRIVATE Externals/CLI11/include)
 target_include_directories(${PROJECT_GUI_NAME} PRIVATE Externals/imgui Externals/imgui/backends)
 
 target_link_libraries(${PROJECT_NAME}     PRIVATE ${PROJECT_LIB_NAME})
-target_link_libraries(${PROJECT_GUI_NAME} PRIVATE ${PROJECT_LIB_NAME} ${SDL_LIB})
+target_link_libraries(${PROJECT_GUI_NAME} PRIVATE ${PROJECT_LIB_NAME} ${IMGUI_LIB} ${SDL_LIB})
 
 ### Tests! ##
 
