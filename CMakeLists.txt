@@ -110,7 +110,7 @@ if(Q4B_BUILD_GUI)
 	set(SDL_UNIX_CONSOLE_BUILD OFF CACHE BOOL "" FORCE)
 
 	add_subdirectory(Externals/SDL EXCLUDE_FROM_ALL)
-	set(SDL_LIB SDL3::SDL3)
+	set(SDL_LIB SDL3-static)
 
 	add_library(imgui-lib OBJECT # Object library to avoid exposing it in the regular build dir
 		Externals/imgui/imgui.cpp
@@ -263,11 +263,13 @@ if(MSVC AND NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
 else()
 	target_compile_options(${PROJECT_LIB_NAME} PRIVATE -fno-exceptions)
 endif()
-# Optimize ImGui for size
+# Optimize SDL & ImGui for size
 if(Q4B_BUILD_GUI)
 	if(MSVC AND NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+		target_compile_options(${SDL_LIB}   PRIVATE /O2s)
 		target_compile_options(${IMGUI_LIB} PRIVATE /O2s /EHs-c-)
 	else()
+		target_compile_options(${SDL_LIB}   PRIVATE -Os)
 		target_compile_options(${IMGUI_LIB} PRIVATE -Os -fno-exceptions)
 	endif()
 endif()
